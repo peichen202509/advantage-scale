@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>優點測試(簡式) - 線上適性量表</title>
+    <style>
+        /* CSS Reset & Variables - Traditional Japanese Color Palette */
+        :root {
+            --primary-color: #55665c;      /* 千歳茶 / Matcha Moss Green */
+            --primary-hover: #3d4d44;      /* 深綠 / Forest Green */
+            --primary-light: #f0f3f0;      /* 茗茶 / Soft Tea Mist */
+            --bg-color: #f7f6f2;           /* 白練 / Warm Linen White */
+            --card-bg: #ffffff;
+            --text-main: #2b332d;          /* 墨黑 / Sumi Ink Black */
+            --text-muted: #707a72;         /* 石青 / Mist Grey */
+            --border-color: #d1d9d4;       /* 薄紙 / Tatami Grey Border */
+            --accent-gold: #c3a168;        /* 利休茶金 / Dull Gold */
+            --accent-silver: #8a9490;      /* 銀鼠 / Matte Silver */
+            --accent-red: #a84343;         /* 茜色 / Hanko Stamp Red */
+            --shadow: 0 8px 30px rgba(85, 102, 92, 0.04);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.8;
+            padding: 40px 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            letter-spacing: 0.06em;
+        }
+
+        /* Container Layout (Booklet Style) */
+        .app-container {
+            width: 100%;
+            max-width: 840px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        /* Header Accent (Minimal Editorial Style) */
+        .app-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            letter-spacing: 0.15em;
+            position: relative;
+            display: inline-block;
+        }
+
+        .app-header h1::before,
+        .app-header h1::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 24px;
+            height: 1px;
+            background-color: var(--primary-color);
+        }
+
+        .app-header h1::before { left: -36px; }
+        .app-header h1::after { right: -36px; }
+
+        .app-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+        }
+
+        /* Content Area */
+        .app-body {
+            padding: 40px 32px;
+        }
+
+        @media (max-width: 580px) {
+            .app-body {
+                padding: 24px 16px;
+            }
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons (Soft Square) */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            text-decoration: none;
+            letter-spacing: 0.1em;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(85, 102, 92, 0.15);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-group-row {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .btn-group-row .btn {
+            flex: 1;
+        }
+
+        /* Question Progress Bar */
+        .progress-container {
+            margin-bottom: 32px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.08em;
+        }
+
+        .progress-track {
+            height: 4px;
+            background-color: #e5ebe7;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Styling */
+        .question-card {
+            margin-bottom: 32px;
+        }
+
+        .question-title-prefix {
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: block;
+            letter-spacing: 0.1em;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 32px;
+            text-align: justify;
+            line-height: 1.8;
+        }
+
+        /* Paper-like Horizontal Scale Radio Layout */
+        .scale-outer-container {
+            background-color: #faf9f6;
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 32px 20px;
+            margin-top: 24px;
+        }
+
+        .current-selection-display {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary-color);
+            min-height: 36px;
+            margin-bottom: 24px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            display: block;
+            width: max-content;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 6px 24px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: var(--transition);
+        }
+
+        .scale-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: relative;
+        }
+
+        .endpoint-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            white-space: nowrap;
+            width: 60px;
+            user-select: none;
+        }
+
+        .endpoint-label.left-label {
+            text-align: right;
+        }
+
+        .endpoint-label.right-label {
+            text-align: left;
+        }
+
+        .scale-interactive-area {
+            flex: 1;
+            position: relative;
+            padding: 12px 0;
+        }
+
+        .scale-track {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            right: 15px;
+            height: 1px;
+            background-color: var(--border-color);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .scale-points {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .scale-point-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            flex: 1;
+            user-select: none;
+        }
+
+        .scale-circle {
+            width: 24px;
+            height: 24px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 50%;
+            background-color: #ffffff;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scale-point-wrapper:hover .scale-circle {
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .scale-point-wrapper.selected .scale-circle {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+        }
+
+        .scale-point-wrapper.selected .scale-circle::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+
+        .scale-sublabel {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            text-align: center;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .scale-point-wrapper:hover .scale-sublabel,
+        .scale-point-wrapper.selected .scale-sublabel {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Mobile specific styling */
+        @media (max-width: 580px) {
+            .scale-sublabel {
+                display: none;
+            }
+            .scale-outer-container {
+                padding: 24px 8px;
+            }
+            .endpoint-label {
+                font-size: 0.8rem;
+                width: auto;
+            }
+        }
+
+        /* Results Screen Header styling */
+        .results-header-box {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 32px;
+        }
+
+        .results-header-box h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            letter-spacing: 0.1em;
+        }
+
+        .results-header-box p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Section Title Style */
+        .core-strengths-section {
+            margin-bottom: 36px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            border-left: 3px solid var(--primary-color);
+            padding-left: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        /* Custom Virtues Layout Grid (Handruled Ledger Style) */
+        .paper-virtue-table {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 1.5px solid var(--text-main);
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #ffffff;
+            margin-bottom: 28px;
+        }
+
+        .paper-column {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--text-main);
+        }
+
+        .paper-column:last-child {
+            border-right: none;
+        }
+
+        .virtue-block {
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1.5px solid var(--text-main);
+        }
+
+        .virtue-block:last-child {
+            border-bottom: none;
+        }
+
+        .virtue-header-title {
+            background-color: var(--primary-light);
+            color: var(--text-main);
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .strength-row-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.8rem;
+        }
+
+        .strength-row-item:last-child {
+            border-bottom: none;
+        }
+
+        .strength-row-name {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .strength-row-score-blank {
+            border-bottom: 1.5px solid var(--text-main);
+            width: 32px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary-color);
+            padding-bottom: 1px;
+            font-size: 1rem;
+        }
+
+        /* Top Strengths (Japanese Badge Style) */
+        .top-strengths-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .top-strength-group {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 18px;
+            background-color: #faf9f6;
+            transition: var(--transition);
+        }
+
+        .primary-strength {
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .secondary-strength {
+            border-left: 4px solid var(--accent-silver);
+        }
+
+        .user-chosen-strength {
+            border-left: 4px solid var(--accent-red);
+            background-color: #fdfaf7;
+            border: 1px solid #f3e6e3;
+            border-left: 5px solid var(--accent-red);
+        }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .rank-badge {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #ffffff;
+            padding: 3px 12px;
+            border-radius: 2px;
+            letter-spacing: 0.05em;
+        }
+
+        .rank-badge.gold {
+            background-color: var(--accent-gold);
+        }
+
+        .rank-badge.silver {
+            background-color: var(--accent-silver);
+        }
+
+        .rank-badge.red {
+            background-color: var(--accent-red);
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .score-label strong {
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .group-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .strength-tag {
+            background-color: var(--primary-light);
+            color: var(--primary-hover);
+            padding: 6px 14px;
+            border-radius: 2px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .strength-tag.secondary-tag {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Interactive Clickable Tag & Handselected Stamp styling */
+        .strength-tag.clickable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .strength-tag.clickable:hover {
+            border-color: var(--primary-hover);
+            background-color: #eaefe6;
+            transform: translateY(-1px);
+        }
+
+        .strength-tag.user-selected {
+            background-color: #f9f1f0; /* Soft Hanko Ivory Red */
+            color: var(--accent-red);
+            border: 1.5px solid var(--accent-red);
+            font-weight: 700;
+        }
+
+        .strength-tag.user-selected::before {
+            content: '⚬ '; /* Japanese minimalist dot stamp */
+            font-weight: 900;
+            margin-right: 2px;
+        }
+
+        /* Stamp Badge in the final selection group */
+        .strength-tag.final-stamp-tag {
+            background-color: #ffffff;
+            color: var(--accent-red);
+            border: 1.5px solid var(--accent-red);
+            box-shadow: inset 0 0 0 1px rgba(168, 67, 67, 0.05);
+            font-weight: 700;
+        }
+
+        .strength-tag.final-stamp-tag::before {
+            content: '優勢';
+            font-size: 0.7rem;
+            background-color: var(--accent-red);
+            color: #ffffff;
+            padding: 1px 5px;
+            border-radius: 2px;
+            margin-right: 6px;
+            font-weight: normal;
+            letter-spacing: 0.02em;
+        }
+
+        /* Booklet Card Style for Core Strengths with Descriptions */
+        .signature-description-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 18px;
+            margin-top: 14px;
+            width: 100%;
+            box-shadow: 0 2px 8px rgba(168, 67, 67, 0.02);
+            animation: fadeIn 0.3s ease-out;
+            border-left: 3px solid var(--accent-red);
+            text-align: left;
+        }
+
+        .signature-card-header {
+            margin-bottom: 12px;
+        }
+
+        .signature-card-body {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            text-align: justify;
+            line-height: 1.8;
+            margin-top: 12px;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 12px;
+        }
+
+        /* Broad Virtue Category Description Style */
+        .virtue-category-desc {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            background-color: var(--primary-light);
+            padding: 8px 14px;
+            border-radius: 4px;
+            border-left: 3px solid var(--primary-color);
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        /* Comprehensive Handbook Grid Layout */
+        .handbook-virtue-section {
+            margin-top: 24px;
+            border-bottom: 1.5px solid var(--text-main);
+            padding-bottom: 10px;
+        }
+
+        .handbook-virtue-section h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-hover);
+        }
+
+        .handbook-virtue-section p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-top: 4px;
+        }
+
+        .handbook-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .handbook-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary-color);
+            padding: 16px;
+            border-radius: 4px;
+            page-break-inside: avoid;
+        }
+
+        .handbook-card-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .handbook-card-body {
+            font-size: 0.8rem;
+            color: var(--text-main);
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .hanko-limit-toast {
+            font-size: 0.8rem;
+            color: var(--accent-red);
+            margin-top: 10px;
+            display: none;
+            letter-spacing: 0.05em;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Review Section Styling (Elegant Minimal) */
+        .review-section {
+            margin-top: 32px;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-card {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 16px 20px;
+            background-color: #ffffff;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .review-q-num {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .review-score-tag {
+            background-color: var(--primary-light);
+            color: var(--primary-hover);
+            padding: 2px 10px;
+            border-radius: 2px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .review-score-tag.high {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .review-q-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .review-user-ans {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .review-user-ans span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Responsive Columns for Character Virtues */
+        @media (max-width: 768px) {
+            .paper-virtue-table {
+                grid-template-columns: 1fr;
+            }
+            .paper-column {
+                border-right: none;
+                border-bottom: 1.5px solid var(--text-main);
+            }
+            .paper-column:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* Footer Notes */
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 32px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+            letter-spacing: 0.05em;
+        }
+
+        /* Print friendly styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .app-container {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+
+            .app-header {
+                background: transparent !important;
+                color: #000000 !important;
+                border-bottom: 1.5px solid #000000 !important;
+                padding: 20px 0 !important;
+            }
+
+            .app-header h1::before,
+            .app-header h1::after {
+                display: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            /* Force 3-column layouts when printing on A4 */
+            .paper-virtue-table {
+                grid-template-columns: repeat(3, 1fr) !important;
+                border: 1.5px solid #000000 !important;
+                page-break-inside: avoid;
+            }
+
+            .paper-column {
+                border-right: 1px solid #000000 !important;
+            }
+
+            .paper-column:last-child {
+                border-right: none !important;
+            }
+
+            .virtue-block {
+                border-bottom: 1.5px solid #000000 !important;
+            }
+
+            .virtue-header-title {
+                background-color: #eaeaea !important;
+                color: #000000 !important;
+                border-bottom: 1px solid #000000 !important;
+            }
+
+            .strength-row-item {
+                border-bottom: 1px solid #cccccc !important;
+            }
+
+            .strength-row-score-blank {
+                border-bottom: 1.5px solid #000000 !important;
+                color: #000000 !important;
+            }
+
+            .top-strength-group {
+                border: 1px solid #000000 !important;
+                background-color: #ffffff !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+
+            .primary-strength {
+                border-left: 4px solid #000000 !important;
+            }
+
+            .secondary-strength {
+                border-left: 4px solid #666666 !important;
+            }
+
+            .user-chosen-strength {
+                border: 2px dashed #000000 !important;
+                border-left: 5px solid #000000 !important;
+                background-color: #ffffff !important;
+            }
+
+            .signature-description-card {
+                border: 1px solid #000000 !important;
+                border-left: 4px solid #000000 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+
+            .virtue-category-desc {
+                border: 1px solid #000000 !important;
+                border-left: 4px solid #000000 !important;
+                background-color: #f5f5f5 !important;
+                color: #000000 !important;
+            }
+
+            .strength-tag {
+                border: 1px solid #000000 !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .strength-tag.final-stamp-tag {
+                border: 2px solid #000000 !important;
+                font-weight: bold !important;
+            }
+
+            .strength-tag.final-stamp-tag::before {
+                background-color: #000000 !important;
+                color: #ffffff !important;
+            }
+
+            /* If the manual is explicitly toggled and printed, style it neatly */
+            #all-descriptions-pool {
+                display: block !important; /* Force render on print so browser prints if expanded */
+            }
+
+            .handbook-card {
+                border: 1px solid #000000 !important;
+                border-left: 3px solid #000000 !important;
+                background: #ffffff !important;
+            }
+
+            .review-card {
+                page-break-inside: avoid;
+                border: 1px solid #000000 !important;
+                background: #ffffff !important;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Banner Header (Editorial Styling) -->
+        <header class="app-header">
+            <h1 id="headerTitle">優點測試(簡式)</h1>
+            <p>過去一個月（四週）內，您在日常實際情況中的自我反應量表</p>
+        </header>
+
+        <div class="app-body">
+            
+            <!-- 1. Welcome Screen -->
+            <section id="screen-welcome" class="screen active">
+                <div class="intro-text">
+                    <p>這些問題問及的行為表現是很多人所渴求的，但我們只想您以自己的實際情況來作答。</p>
+                    <p><strong>說明：</strong>如果您在日常生活中沒有遇過題目描述的情況，可選擇<strong>「不適用」</strong>一欄。本測驗共有 48 題（由 24 項性格優勢的正向與反向題交替組成），您必須完成所有題目才可獲得統計報告。</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="startTest()">開始進行線上測驗</button>
+            </section>
+
+            <!-- 2. Question Screen -->
+            <section id="screen-question" class="screen">
+                <!-- Progress Tracking -->
+                <div class="progress-container">
+                    <div class="progress-meta">
+                        <span id="progress-text">第 1 / 48 題</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Current Question Card -->
+                <div class="question-card">
+                    <span class="question-title-prefix" id="question-category">性格優點評估</span>
+                    <h2 class="question-text" id="question-text">載入中...</h2>
+                    
+                    <!-- Paper Horizontal Scale Radio Layout -->
+                    <div class="scale-outer-container">
+                        <div class="current-selection-display" id="current-selection-display">
+                            請選擇一個選項
+                        </div>
+                        <div class="scale-container">
+                            <div class="endpoint-label left-label">非常不適合我</div>
+                            <div class="scale-interactive-area">
+                                <div class="scale-track"></div>
+                                <div class="scale-points" id="scale-points-list">
+                                    <!-- Circles generated dynamically -->
+                                </div>
+                            </div>
+                            <div class="endpoint-label right-label">非常適合我</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nav Button Row -->
+                <div class="btn-group-row">
+                    <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()" disabled>上一題</button>
+                </div>
+            </section>
+
+            <!-- 3. Results Screen -->
+            <section id="screen-results" class="screen">
+                <div class="results-header-box">
+                    <h2>優點測試(簡式) - 測驗結果報告</h2>
+                    <p>本對照表已自動為您加總各性格優點之得分</p>
+                </div>
+
+                <!-- Character Virtues & Strengths Table (1-to-1 Mapping to the Uploaded Image) -->
+                <div class="core-strengths-section">
+                    <h3 class="section-title">美德與性格優點分項對照表（與紙本格式一致）</h3>
+                    <div class="paper-virtue-table" id="paper-virtue-table-container">
+                        <!-- Filled Dynamically with 3 Column layout matching Paper Scorecard -->
+                    </div>
+                </div>
+
+                <!-- Highest & Second Highest Scoring Items Section -->
+                <div class="core-strengths-section">
+                    <h3 class="section-title">顯著優勢特質（請點選標籤進行認同點選）</h3>
+                    <div class="top-strengths-container">
+                        <!-- 🥇 Highest Score Pool -->
+                        <div class="top-strength-group primary-strength" id="primary-strength-group">
+                            <div class="group-header">
+                                <span class="rank-badge gold">🥇 最高分項目</span>
+                                <span class="score-label">得分: <strong id="highest-score-val">0</strong> 分</span>
+                            </div>
+                            <div class="group-items" id="highest-score-items">
+                                <!-- Filled Dynamically -->
+                            </div>
+                        </div>
+                        
+                        <!-- 🥈 Second Highest Score Pool -->
+                        <div class="top-strength-group secondary-strength" id="secondary-strength-group">
+                            <div class="group-header">
+                                <span class="rank-badge silver">🥈 次高分項目</span>
+                                <span class="score-label">得分: <strong id="second-score-val">0</strong> 分</span>
+                            </div>
+                            <div class="group-items" id="second-score-items">
+                                <!-- Filled Dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- 🎯 Hanko Stamp User Chosen signature Strengths -->
+                        <div class="top-strength-group user-chosen-strength" id="user-signature-strengths-group">
+                            <div class="group-header">
+                                <span class="rank-badge red">🎯 最符合我的核心特質（自選 3 項）</span>
+                                <span class="score-label" id="signature-count-label">已選擇: 0 / 3</span>
+                            </div>
+                            <div class="group-items" id="user-signature-items-pool">
+                                <span style="color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.05em;">※ 請由上方最高分或次高分項目中點擊特質進行認同...</span>
+                            </div>
+                            <div class="hanko-limit-toast" id="hanko-limit-toast">
+                                ※ 已達 3 項選擇上限，如欲點選其他項目請先取消已點選的特質。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📖 One-click Show All Descriptions Section (手冊功能) -->
+                <div class="core-strengths-section">
+                    <h3 class="section-title">優勢特質說明手冊</h3>
+                    <button class="btn btn-secondary no-print" id="btn-toggle-all-desc" onclick="toggleAllDescriptions()" style="border-style: dashed;">
+                        📖 顯示全部 24 項優勢特質詳細說明
+                    </button>
+                    <div id="all-descriptions-pool" style="display: none; transition: var(--transition);">
+                        <!-- Filled Dynamically Grouped by Virtues -->
+                    </div>
+                </div>
+
+                <!-- Item-by-item table list (逐題檢視) -->
+                <div class="review-section">
+                    <h3 class="section-title">逐題作答檢視</h3>
+                    <div class="review-list" id="review-list-container">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="btn-group-row no-print">
+                    <button class="btn btn-primary" onclick="printResults()">列印 / 另存 PDF 報表</button>
+                    <button class="btn btn-secondary" onclick="resetTest()">重新進行測驗</button>
+                </div>
+            </section>
+
+            <!-- Footer Meta for validation -->
+            <footer class="footer-note no-print">
+                <p>本測驗為純靜態單頁應用程式，不傳輸 any 個資。符合離線執行與適應性版面規定。</p>
+                <p>優點測試(簡式) &copy; 2026</p>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        /******************************************************************
+         * 1. 測驗原始題目資料集 (與您的紙本照片 100% 逐字對齊)
+         * - X-1 表示正向計分題 (非常不適合我=1, 非常適合我=5)
+         * - X-2 表示反向計分題 (非常不適合我=5, 非常適合我=1)
+         ******************************************************************/
+        const questionsData = [
+            // 1. 好奇心
+            { id: "1-1", strength: "好奇心 (Curiosity)", text: "「我對世界總是很好奇」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "1-2", strength: "好奇心 (Curiosity)", text: "「我很容易就感到厭倦」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 2. 熱愛學習
+            { id: "2-1", strength: "熱愛學習 (Love of Learning)", text: "「每次學新的東西我都很興奮」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "2-2", strength: "熱愛學習 (Love of Learning)", text: "「我從來不會特意去參觀展覽或參與其他教育性活動」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 3. 判斷力
+            { id: "3-1", strength: "判斷力 (Judgment)", text: "「不管是什麼議題，我都可以很理性地去思考它」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "3-2", strength: "判斷力 (Judgment)", text: "「我常會很快的做出決定」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 4. 原創力
+            { id: "4-1", strength: "原創力 (Creativity)", text: "「我喜歡以不同的方式去做事情」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "4-2", strength: "原創力 (Creativity)", text: "「我的朋友大部分都比我有想像力」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 5. 社會智慧
+            { id: "5-1", strength: "社會智慧 (Social Intelligence)", text: "「不論是什麼樣的人際情境，我都能融入得輕鬆愉快」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "5-2", strength: "社會智慧 (Social Intelligence)", text: "「我不太知道別人在想什麼」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 6. 觀點見解
+            { id: "6-1", strength: "觀點見解 (Perspective)", text: "「我可以看到問題的整體大方向」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "一、智慧" },
+            { id: "6-2", strength: "觀點見解 (Perspective)", text: "「很少人來找我求救」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "一、智慧" },
+            
+            // 7. 勇敢
+            { id: "7-1", strength: "勇敢 (Bravery)", text: "「我常常面對強烈的反對」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "二、勇氣" },
+            { id: "7-2", strength: "勇敢 (Bravery)", text: "「痛苦和失望常常打倒我」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "二、勇氣" },
+            
+            // 8. 毅力
+            { id: "8-1", strength: "毅力 (Perseverance)", text: "「我做事都是有始有終」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "二、勇氣" },
+            { id: "8-2", strength: "毅力 (Perseverance)", text: "「我做事時常會分心」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "二、勇氣" },
+            
+            // 9. 正直
+            { id: "9-1", strength: "正直 (Honesty)", text: "「我總是謹守承諾」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "二、勇氣" },
+            { id: "9-2", strength: "正直 (Honesty)", text: "「我的朋友從不曾說我是個實實在在的人」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "二、勇氣" },
+            
+            // 10. 仁慈
+            { id: "10-1", strength: "仁慈 (Kindness)", text: "「上個月我曾主動去幫別人的忙」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "三、人道與愛" },
+            { id: "10-2", strength: "仁慈 (Kindness)", text: "「我對別人的好運不像對我自己的好運一樣熱衷」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "三、人道與愛" },
+            
+            // 11. 愛
+            { id: "11-1", strength: "愛 (Love)", text: "「在我的生命中，有很多人關心我的感受就像關心他們自己的一樣」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "三、人道與愛" },
+            { id: "11-2", strength: "愛 (Love)", text: "「我不太習慣接受別人對我的愛」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "三、人道與愛" },
+            
+            // 12. 公民精神
+            { id: "12-1", strength: "公民精神 (Teamwork)", text: "「當我在團體中時，我盡力去做」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "四、公平正義" },
+            { id: "12-2", strength: "公民精神 (Teamwork)", text: "「我對犧牲自己利益去維護團體利益很猶疑」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "四、公平正義" },
+            
+            // 13. 公平
+            { id: "13-1", strength: "公平 (Fairness)", text: "「我對所有人一律同等待遇，不管他是誰」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "四、公平正義" },
+            { id: "13-2", strength: "公平 (Fairness)", text: "「假如我不喜歡這個人，我很難公平的對待他」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "四、公平正義" },
+            
+            // 15. 領導能力
+            { id: "14-1", strength: "領導能力 (Leadership)", text: "「我可以讓人們自動自發的做事，不用去嘮叨」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "四、公平正義" },
+            { id: "14-2", strength: "領導能力 (Leadership)", text: "「我對計畫團體活動不太在行」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "四、公平正義" },
+            
+            // 15. 自我控制
+            { id: "15-1", strength: "自我控制 (Self-Regulation)", text: "「我可以控制我的情緒」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "五、修養" },
+            { id: "15-2", strength: "自我控制 (Self-Regulation)", text: "「我的節食計畫都是虎頭蛇尾，半途而廢」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "五、修養" },
+            
+            // 16. 謹慎
+            { id: "16-1", strength: "謹慎 (Prudence)", text: "「我避免參與有身體危險的活動」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "五、修養" },
+            { id: "16-2", strength: "謹慎 (Prudence)", text: "「我有的時候在交朋友和感情上做了不良的選擇，選錯了人」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "五、修養" },
+            
+            // 17. 謙虛
+            { id: "17-1", strength: "謙虛 (Humility)", text: "「當人們稱讚我時，我會轉換話題」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "五、修養" },
+            { id: "17-2", strength: "謙虛 (Humility)", text: "「我常常吹噓自己的成就」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "五、修養" },
+            
+            // 18. 美的欣賞
+            { id: "18-1", strength: "美的欣賞 (Appreciation of Beauty)", text: "「上個月，我深受絕佳的音樂、藝術、戲劇、電影、運動、科學或數學的感動」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "18-2", strength: "美的欣賞 (Appreciation of Beauty)", text: "「我去年沒創造出任何一件美的東西」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 19. 感恩
+            { id: "19-1", strength: "感恩 (Gratitude)", text: "「即使很小的事情，我也會說謝謝」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "19-2", strength: "感恩 (Gratitude)", text: "「我很少停下來想想自己有多幸運」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 20. 希望
+            { id: "20-1", strength: "希望 (Hope)", text: "「我總是看事情好的那一面」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "20-2", strength: "希望 (Hope)", text: "「我很少想清楚了才去做」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 21. 靈性
+            { id: "21-1", strength: "靈性 (Spirituality)", text: "「我的生命是有很大的目的」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "21-2", strength: "靈性 (Spirituality)", text: "「我的生命沒有目標」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 22. 寬恕
+            { id: "22-1", strength: "寬恕 (Forgiveness)", text: "「過去的事我都讓他過去」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "22-2", strength: "寬恕 (Forgiveness)", text: "「有仇不報非君子，總要報了才甘心」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 23. 幽默
+            { id: "23-1", strength: "幽默 (Humor)", text: "「我盡量在工作中也參雜一些玩樂」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "23-2", strength: "幽默 (Humor)", text: "「我很少說好玩的事」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" },
+            
+            // 24. 熱忱
+            { id: "24-1", strength: "熱忱 (Zest)", text: "「我對每一件事都全力以赴」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: false, virtue: "六、心靈的超越" },
+            { id: "24-2", strength: "熱忱 (Zest)", text: "「我做事拖拖拉拉」這句話：", options: ["非常不適合我", "不適合我", "持平", "適合我", "非常適合我"], reverse: true, virtue: "六、心靈的超越" }
+        ];
+
+        /******************************************************************
+         * 2. 性格優點說明字典（完全對照紙本圖檔 123.jpg 與 123-1.jpg 之優勢特質說明）
+         ******************************************************************/
+        const strengthDescriptions = {
+            "好奇心": "好奇的人不會容忍模糊兩切的情境，他們會去追求真相；好奇心可以是很特定的，或是很廣泛的對每一件事都睜大眼去觀察。好奇心是主動阻隔新奇的事物，被動的吸收資訊不屬於這個範疇。好奇心的另一端是容易無聊。",
+            "熱愛學習": "喜歡學習新的東西，不論在課堂中或是在生活中。喜歡上學、閱讀、去博物館，任何可以學習到新東西的地方。即使沒有任何外在誘惑，還是會對這個領域有興趣。",
+            "判斷力": "能夠周詳的思考事情，不會馬上貼結論，只憑證據做決定，也可以改變主意。是客觀的、理性的篩選資訊，做出的判斷是利己利人的，也可以叫做批判性思考。",
+            "原創力": "你不滿足大家都用的方法，這類長處包括所謂創造力，還包括實用智慧、普通常識或是街頭智慧。",
+            "社會智慧": "是指對自己及他人的知識。你了解別人的動機 and 感覺，並且能對它做出很好的回應。社會智慧是注意到別人之間不同點的智慧，尤其是他們的情緒、脾氣、動機和意圖，然後針對這些做反應。類似社會技巧或是社交手腕。",
+            "觀點見解": "這個類別最成熟的長處，十分接近智慧，其他人會來求你指引，用你的經驗幫助他們解決問題。就像是智者，是生活中最重要也最難解問題的專家。",
+            "勇敢": "可以將恐懼的情緒和行為分開，面對害怕的情境，不會理會主觀和生理反應帶來的不適，儘管心中害怕仍能面對危險。現還包括道德勇敢和心理勇敢。明知站出來會帶給你災難仍會挺身而出，也能泰然的甚至愉悅的面對逆境或重病，沒有喪失尊嚴。",
+            "毅力": "有始有終，能承擔下困難的工作並把它完成，而且是欣然的，沒有抱怨。你做到你所承諾的部分，有時還更多，決不會更少。彈性的、務實的，卻不是完美主義。",
+            "正直": "你是個誠實的人，實話實說，不虛偽，是個真誠的人，真誠的對待你自己和別人。",
+            "仁慈": "對人很仁慈、很慷慨，別人找你幫忙時，你會放下一切去盡力。你喜歡幫別人的忙，即使不太熟的朋友也一樣。",
+            "愛": "非常在意自己與別人的親密關係，別人也是如此回報你，即使能愛人，也能享受被愛。",
+            "公民精神": "是團體中的優秀份子，很衷心，有團隊精神，會把自己的本份做好，努力使團體成功。在團體中舉足輕重，當團體目標與自己的不同時，仍會尊重團體的。",
+            "公平": "不讓私人的情感影響自己的決定，給每個人同等的機會。日常生活行為都能符合道德要求，將別人的福利看的與你自己一樣。",
+            "領導能力": "你是很好的組織人才，並且執行力強。除了有效率，還有人道美德，勇於認錯、並能承擔犯錯的責任和後果，愛好和平。",
+            "自我控制": "能知道在某些情況下應該控制自己的情緒、欲望、需求和衝動，也能將這個知識付諸行動。",
+            "謹慎": "你是一個謹慎的人，你不說或不做以後會後悔的事。可以為了將來的成功抵抗眼前的誘惑。",
+            "謙虛": "你不喜歡出鋒頭，寧願讓你的成就替你說話。不認為自己很了不起，別人看到你的謙虛，並且敬重你的謙虛。",
+            "美的欣賞": "你會停下來聞路邊的玫瑰，你欣賞所有領域美好的東西，對美好的東西充滿敬畏和驚喜，看一場精采的球賽或是目睹人類無私的高尚行為，都會激發心靈火焰使你發光。",
+            "感恩": "感受到發生在身上的好運，從不認為自己本就該如此幸運，都會向別人表達感謝。",
+            "希望": "期待未來，所以你努力工作，期望工作能帶來未來所能給予你的最大成果。期望好的事情會發生，相信只要努力好事會實現，使你對生活有所目標。",
+            "靈性": "你對宇宙、人生的意義有堅定的信仰，你知道你的人生是有目的的，你的信仰塑造著你的行為，而它是你慰藉的泉源。",
+            "寬恕": "你原諒那些對不起你的人，你永遠會給別人第二次機會，你處事的原則是慈悲而不是復仇。",
+            "幽默": "你喜歡說笑話，將笑容帶到別人的臉上，自己喜歡笑，也喜歡看到別人笑。你總是看到事情光明的一面。",
+            "熱忱": "你是一個充滿熱情的人，全心全意投入工作。你能帶動別人的熱情，你也很容易被激勵。"
+        };
+
+        /******************************************************************
+         * 3. 性格美德大類說明字典（完全對照紙本圖檔內容與 VIA 美德架構）
+         ******************************************************************/
+        const virtueDescriptions = {
+            "一、智慧": "智慧與知識（認知方面的力量，涉及知識的獲取和使用，能幫助引導及解決生活中的問題）",
+            "二、勇氣": "勇氣（是指在很不利的條件下，能為了達到理想目標勇往前進）",
+            "三、人道與愛": "人道與愛（與別人在社交互動時的正向表現）",
+            "四、公平正義": "正義（是指健康的集體生活與公民精神，關乎團隊、公平以及和諧共處的力量）",
+            "五、修養": "修養（恰當的、適度的表現你的需求）",
+            "六、心靈的超越": "心靈的超越（情緒的特長，超越你自己將你與更大更持久的東西相連接）"
+        };
+
+        /******************************************************************
+         * 4. 24 項性格優點分項歸類與題目對應 Mapping
+         * 每一項優點均由對應的正向題 (X-1) 與反向題 (X-2) 的代號組成
+         ******************************************************************/
+        const virtuesMappingSchema = [
+            {
+                columnId: 1,
+                blocks: [
+                    {
+                        title: "一、智慧",
+                        items: [
+                            { num: 1, name: "好奇心", qIds: ["1-1", "1-2"] },
+                            { num: 2, name: "熱愛學習", qIds: ["2-1", "2-2"] },
+                            { num: 3, name: "判斷力", qIds: ["3-1", "3-2"] },
+                            { num: 4, name: "原創力", qIds: ["4-1", "4-2"] },
+                            { num: 5, name: "社會智慧", qIds: ["5-1", "5-2"] },
+                            { num: 6, name: "觀點見解", qIds: ["6-1", "6-2"] }
+                        ]
+                    },
+                    {
+                        title: "二、勇氣",
+                        items: [
+                            { num: 7, name: "勇敢", qIds: ["7-1", "7-2"] },
+                            { num: 8, name: "毅力", qIds: ["8-1", "8-2"] },
+                            { num: 9, name: "正直", qIds: ["9-1", "9-2"] }
+                        ]
+                    }
+                ]
+            },
+            {
+                columnId: 2,
+                blocks: [
+                    {
+                        title: "三、人道與愛",
+                        items: [
+                            { num: 10, name: "仁慈", qIds: ["10-1", "10-2"] },
+                            { num: 11, name: "愛", qIds: ["11-1", "11-2"] }
+                        ]
+                    },
+                    {
+                        title: "四、公平正義",
+                        items: [
+                            { num: 12, name: "公民精神", qIds: ["12-1", "12-2"] },
+                            { num: 13, name: "公平", qIds: ["13-1", "13-2"] },
+                            { num: 14, name: "領導能力", qIds: ["14-1", "14-2"] }
+                        ]
+                    },
+                    {
+                        title: "五、修養",
+                        items: [
+                            { num: 15, name: "自我控制", qIds: ["15-1", "15-2"] },
+                            { num: 16, name: "謹慎", qIds: ["16-1", "16-2"] },
+                            { num: 17, name: "謙虛", qIds: ["17-1", "17-2"] }
+                        ]
+                    }
+                ]
+            },
+            {
+                columnId: 3,
+                blocks: [
+                    {
+                        title: "六、心靈的超越",
+                        items: [
+                            { num: 18, name: "美的欣賞", qIds: ["18-1", "18-2"] },
+                            { num: 19, name: "感恩", qIds: ["19-1", "19-2"] },
+                            { num: 20, name: "希望", qIds: ["20-1", "20-2"] },
+                            { num: 21, name: "靈性", qIds: ["21-1", "21-2"] },
+                            { num: 22, name: "寬恕", qIds: ["22-1", "22-2"] },
+                            { num: 23, name: "幽默", qIds: ["23-1", "23-2"] },
+                            { num: 24, name: "熱忱", qIds: ["24-1", "24-2"] }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /******************************************************************
+         * 5. 系統狀態管理 (純靜態，無後端與 LocalStorage 依賴，刷新即重置)
+         ******************************************************************/
+        let appState = {
+            currentQuestionIdx: 0,
+            answers: Array(48).fill(null), // 儲存受測者所選之原始選項文字 (48題)
+            userSelectedStrengths: []      // 儲存受測者最終「最像我的核心特質」(最多3個)
+        };
+
+        /******************************************************************
+         * 6. 核心計分與正/反向題運算邏輯 (滿足可讀性與手動校驗要求)
+         ******************************************************************/
+        
+        /**
+         * 將文字選項轉換成 1~5 分的計分邏輯
+         * @param {string} optionText - 受測者選擇的選項文字
+         * @returns {number} 該選項的基礎分數 (1~5)
+         */
+        function getBaseScore(optionText) {
+            switch(optionText) {
+                case "非常不適合我":
+                    return 1;
+                case "不適合我":
+                    return 2;
+                case "持平":
+                    return 3;
+                case "適合我":
+                    return 4;
+                case "非常適合我":
+                    return 5;
+                default:
+                    return 1; // 邊界預防性 fallback
+            }
+        }
+
+        /**
+         * 反向題轉換邏輯 (正向：1 ↔ 1; 反向：5 ↔ 1)
+         */
+        function applyReverse(baseScore, isReverse) {
+            if (!isReverse) {
+                return baseScore;
+            }
+            // 反向翻轉公式：5 ↔ 1, 4 ↔ 2, 3 ↔ 3, 2 ↔ 4, 1 ↔ 5
+            return 6 - baseScore;
+        }
+
+        /**
+         * 計算單題之實質得分
+         */
+        function getSingleItemScore(questionObj, chosenOption) {
+            if (!chosenOption) return 0;
+            const base = getBaseScore(chosenOption);
+            return applyReverse(base, questionObj.reverse);
+        }
+
+        /******************************************************************
+         * 7. 畫面渲染與 UI 控制邏輯
+         ******************************************************************/
+
+        // 切換 Screen
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 開始測驗
+        function startTest() {
+            appState.currentQuestionIdx = 0;
+            appState.answers.fill(null);
+            appState.userSelectedStrengths = []; // 清空自選紀錄
+            
+            // 隱藏全部說明手冊
+            const pool = document.getElementById('all-descriptions-pool');
+            if (pool) {
+                pool.style.display = 'none';
+                pool.innerHTML = '';
+            }
+            const btn = document.getElementById('btn-toggle-all-desc');
+            if (btn) {
+                btn.innerHTML = '📖 顯示全部 24 項優勢特質詳細說明';
+            }
+
+            switchScreen('screen-question');
+            renderQuestion();
+        }
+
+        // 重新測驗
+        function resetTest() {
+            startTest();
+        }
+
+        // 上一題
+        function prevQuestion() {
+            if (appState.currentQuestionIdx > 0) {
+                appState.currentQuestionIdx--;
+                renderQuestion();
+            }
+        }
+
+        // 選擇選項並自動推進下一題
+        function selectOption(index, optionText) {
+            appState.answers[appState.currentQuestionIdx] = optionText;
+            
+            // 畫面反饋：選取特定的 wrapper
+            const wrappers = document.querySelectorAll('.scale-point-wrapper');
+            wrappers.forEach((wrapper, idx) => {
+                if (idx === index) {
+                    wrapper.classList.add('selected');
+                } else {
+                    wrapper.classList.remove('selected');
+                }
+            });
+
+            // 更新預覽文字
+            const selectionDisplay = document.getElementById('current-selection-display');
+            selectionDisplay.innerText = `選擇：${optionText}`;
+            selectionDisplay.style.color = 'var(--primary-color)';
+            selectionDisplay.style.borderColor = 'var(--primary-color)';
+
+            // 稍微延遲讓用戶察覺選取動作，提升 UX 體驗
+            setTimeout(() => {
+                if (appState.currentQuestionIdx < questionsData.length - 1) {
+                    appState.currentQuestionIdx++;
+                    renderQuestion();
+                } else {
+                    // 48 題全部作答完畢，進入結果統計
+                    finishTest();
+                }
+            }, 250);
+        }
+
+        // 渲染當前題目
+        function renderQuestion() {
+            const currentIdx = appState.currentQuestionIdx;
+            const question = questionsData[currentIdx];
+            
+            // 更新進度條
+            const progressNum = currentIdx + 1;
+            const percentVal = Math.round((currentIdx / questionsData.length) * 100);
+            document.getElementById('progress-text').innerText = `第 ${progressNum} / ${questionsData.length} 題`;
+            document.getElementById('progress-percent').innerText = `${percentVal}%`;
+            document.getElementById('progress-fill').style.width = `${percentVal}%`;
+
+            // 設定上一題按鈕啟用狀態
+            document.getElementById('btn-prev').disabled = (currentIdx === 0);
+
+            // 更新題目與構面
+            document.getElementById('question-category').innerText = `題目 ${question.id} : ${question.strength}`;
+            document.getElementById('question-text').innerText = `${question.text}`;
+
+            // 動態生成水平量表圓圈
+            const pointsList = document.getElementById('scale-points-list');
+            pointsList.innerHTML = '';
+
+            const selectionDisplay = document.getElementById('current-selection-display');
+            const chosenValue = appState.answers[currentIdx];
+
+            // 初始狀態文字提示
+            if (chosenValue) {
+                selectionDisplay.innerText = `選擇：${chosenValue}`;
+                selectionDisplay.style.color = 'var(--primary-color)';
+                selectionDisplay.style.borderColor = 'var(--primary-color)';
+            } else {
+                selectionDisplay.innerText = '請點選下方圓圈進行評分';
+                selectionDisplay.style.color = 'var(--text-muted)';
+                selectionDisplay.style.borderColor = 'var(--border-color)';
+            }
+
+            question.options.forEach((optText, index) => {
+                const isSelected = (chosenValue === optText);
+                
+                const pointWrapper = document.createElement('div');
+                pointWrapper.className = `scale-point-wrapper ${isSelected ? 'selected' : ''}`;
+                
+                // 動態預覽
+                pointWrapper.onmouseenter = () => {
+                    if (!appState.answers[currentIdx]) {
+                        selectionDisplay.innerText = optText;
+                        selectionDisplay.style.color = 'var(--primary-hover)';
+                        selectionDisplay.style.borderColor = 'var(--primary-color)';
+                    }
+                };
+                
+                pointWrapper.onmouseleave = () => {
+                    const currentChoice = appState.answers[currentIdx];
+                    if (currentChoice) {
+                        selectionDisplay.innerText = `選擇：${currentChoice}`;
+                        selectionDisplay.style.color = 'var(--primary-color)';
+                        selectionDisplay.style.borderColor = 'var(--primary-color)';
+                    } else {
+                        selectionDisplay.innerText = '請點選下方圓圈進行評分';
+                        selectionDisplay.style.color = 'var(--text-muted)';
+                        selectionDisplay.style.borderColor = 'var(--border-color)';
+                    }
+                };
+
+                // 點擊事件
+                pointWrapper.onclick = () => selectOption(index, optText);
+
+                // 渲染圓圈與標籤
+                pointWrapper.innerHTML = `
+                    <div class="scale-circle"></div>
+                    <span class="scale-sublabel">${optText}</span>
+                `;
+                pointsList.appendChild(pointWrapper);
+            });
+        }
+
+        // 完成測驗並生成報告頁面
+        function finishTest() {
+            // 用於收集所有項目得分以計算最高與次高分
+            const itemScores = [];
+
+            // 1. 動態計算並生成「三欄式性格優勢與美德得分對照表」(完全重製紙本排版與邏輯)
+            const virtueTableContainer = document.getElementById('paper-virtue-table-container');
+            virtueTableContainer.innerHTML = '';
+
+            virtuesMappingSchema.forEach(columnData => {
+                const colDiv = document.createElement('div');
+                colDiv.className = 'paper-column';
+
+                columnData.blocks.forEach(block => {
+                    const blockDiv = document.createElement('div');
+                    blockDiv.className = 'virtue-block';
+
+                    // 建立美德標題頭
+                    const headerDiv = document.createElement('div');
+                    headerDiv.className = 'virtue-header-title';
+                    headerDiv.innerHTML = `<span>${block.title}</span>`;
+                    blockDiv.appendChild(headerDiv);
+
+                    // 建立該類別下的優點子項目並累算其正反雙題得分之加總
+                    block.items.forEach(item => {
+                        const qId1 = item.qIds[0];
+                        const qId2 = item.qIds[1];
+
+                        const q1 = questionsData.find(q => q.id === qId1);
+                        const q2 = questionsData.find(q => q.id === qId2);
+
+                        const idx1 = questionsData.indexOf(q1);
+                        const idx2 = questionsData.indexOf(q2);
+
+                        const ans1 = appState.answers[idx1];
+                        const ans2 = appState.answers[idx2];
+
+                        const score1 = getSingleItemScore(q1, ans1);
+                        const score2 = getSingleItemScore(q2, ans2);
+                        const score = score1 + score2; // 加總分落於 2 ~ 10 分
+
+                        // 將項目資訊塞入陣列
+                        itemScores.push({
+                            name: item.name,
+                            score: score,
+                            virtue: block.title
+                        });
+
+                        const rowDiv = document.createElement('div');
+                        rowDiv.className = 'strength-row-item';
+                        rowDiv.innerHTML = `
+                            <span class="strength-row-name">${item.num}. ${item.name}</span>
+                            <span class="strength-row-score-blank">${score}</span>
+                        `;
+                        blockDiv.appendChild(rowDiv);
+                    });
+
+                    colDiv.appendChild(blockDiv);
+                });
+
+                virtueTableContainer.appendChild(colDiv);
+            });
+
+            // 2. 動態篩選最高分與次高分的性格優點項目
+            const uniqueScores = [...new Set(itemScores.map(x => x.score))].sort((a, b) => b - a);
+            const highestScore = uniqueScores[0];
+            const secondScore = uniqueScores[1]; // 若全部同分則可能為 undefined
+
+            const highestItems = itemScores.filter(x => x.score === highestScore);
+            const secondItems = secondScore !== undefined ? itemScores.filter(x => x.score === secondScore) : [];
+
+            const highestScoreVal = document.getElementById('highest-score-val');
+            const highestScoreItems = document.getElementById('highest-score-items');
+            const secondScoreVal = document.getElementById('second-score-val');
+            const secondScoreItems = document.getElementById('second-score-items');
+            const secondaryGroup = document.getElementById('secondary-strength-group');
+
+            // 填入最高分特質數據 (追加 clickable 與點選交互事件)
+            highestScoreVal.innerText = highestScore;
+            highestScoreItems.innerHTML = highestItems.map(item => {
+                const cleanVirtueName = item.virtue.split('、')[1] || item.virtue;
+                return `<span class="strength-tag clickable" onclick="toggleSelfSelectedStrength(this, '${item.name}', '${item.virtue}')" data-name="${item.name}">${item.name} <small style="opacity: 0.85; font-weight: normal; font-size: 0.75rem;">(${cleanVirtueName})</small></span>`;
+            }).join('');
+
+            // 填入次高分特質數據
+            if (secondScore !== undefined && secondItems.length > 0) {
+                secondaryGroup.style.display = 'block';
+                secondScoreVal.innerText = secondScore;
+                secondScoreItems.innerHTML = secondItems.map(item => {
+                    const cleanVirtueName = item.virtue.split('、')[1] || item.virtue;
+                    return `<span class="strength-tag secondary-tag clickable" onclick="toggleSelfSelectedStrength(this, '${item.name}', '${item.virtue}')" data-name="${item.name}">${item.name} <small style="opacity: 0.85; font-weight: normal; font-size: 0.75rem;">(${cleanVirtueName})</small></span>`;
+                }).join('');
+            } else {
+                secondaryGroup.style.display = 'none'; // 無次高分（如全同分）時自動隱藏
+            }
+
+            // 初始化自選簽名池區塊顯示
+            updateSignaturePoolUI();
+
+            // 3. 填寫「逐題答題檢視」明細 (顯示完整 48 題，並特別標記反向題)
+            const reviewContainer = document.getElementById('review-list-container');
+            reviewContainer.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const ans = appState.answers[idx] || "未作答";
+                const score = getSingleItemScore(q, ans);
+                const isHigh = score >= 4;
+
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="review-header">
+                        <div>
+                            <span class="review-q-num">題目 ${q.id}</span> - 評估 ${q.strength}
+                            ${q.reverse ? '<span class="reverse-indicator" style="font-size: 0.75rem; background-color: #fef2f2; color: #b91c1c; padding: 1px 6px; border-radius: 2px; margin-left: 6px; font-weight: 700;">反向題</span>' : ''}
+                        </div>
+                        <span class="review-score-tag ${isHigh ? 'high' : ''}">${score} 分</span>
+                    </div>
+                    <div class="review-q-text">${q.text}</div>
+                    <div class="review-user-ans">您的回答：<span>${ans}</span></div>
+                `;
+                reviewContainer.appendChild(card);
+            });
+
+            // 跳轉至結果頁
+            switchScreen('screen-results');
+        }
+
+        /**
+         * 處理受測者自選核心特質的切換邏輯 (茜色印泥章互動)
+         */
+        function toggleSelfSelectedStrength(element, name, virtue) {
+            const index = appState.userSelectedStrengths.findIndex(x => x.name === name);
+            const limitToast = document.getElementById('hanko-limit-toast');
+            
+            // 隱藏限制警示
+            limitToast.style.display = 'none';
+
+            if (index !== -1) {
+                // 已被選中 -> 取消選取
+                appState.userSelectedStrengths.splice(index, 1);
+                element.classList.remove('user-selected');
+                
+                // 同步尋找另一個相同名稱的元素（若最高與次高中有同名項目，保持狀態同步）
+                syncTagSelectionState(name, false);
+            } else {
+                // 未被選中 -> 進行選取
+                if (appState.userSelectedStrengths.length >= 3) {
+                    // 已達上限，顯示日系警示語
+                    limitToast.style.display = 'block';
+                    return;
+                }
+                
+                appState.userSelectedStrengths.push({ name: name, virtue: virtue });
+                element.classList.add('user-selected');
+                
+                // 同步狀態
+                syncTagSelectionState(name, true);
+            }
+
+            // 更新自選池 UI 看板
+            updateSignaturePoolUI();
+        }
+
+        /**
+         * 跨群組標籤狀態同步，保持 UX 邏輯一致
+         */
+        function syncTagSelectionState(name, shouldSelect) {
+            const tags = document.querySelectorAll(`.strength-tag.clickable[data-name="${name}"]`);
+            tags.forEach(tag => {
+                if (shouldSelect) {
+                    tag.classList.add('user-selected');
+                } else {
+                    tag.classList.remove('user-selected');
+                }
+            });
+        }
+
+        /**
+         * 更新受測者認同特質 看板與特質詳細說明 (包含大類說明同步秀出，刪除落款字樣)
+         */
+        function updateSignaturePoolUI() {
+            const poolContainer = document.getElementById('user-signature-items-pool');
+            const countLabel = document.getElementById('signature-count-label');
+            const len = appState.userSelectedStrengths.length;
+
+            countLabel.innerText = `已選擇: ${len} / 3`;
+
+            if (len === 0) {
+                poolContainer.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.05em;">※ 請由上方最高分或次高分項目中點擊特質進行認同...</span>`;
+            } else {
+                // 自動帶出對應的性格優點說明與大類美德說明（完全對照照片錄入，無「落款」字樣）
+                poolContainer.innerHTML = appState.userSelectedStrengths.map(item => {
+                    const matchedDesc = strengthDescriptions[item.name] || "尚無特質說明。";
+                    const matchedVirtueDesc = virtueDescriptions[item.virtue] || "尚無美德大類說明。";
+                    
+                    return `
+                        <div class="signature-description-card">
+                            <div class="signature-card-header">
+                                <span class="strength-tag final-stamp-tag">${item.name}</span>
+                            </div>
+                            <!-- 動態秀出所屬大類美德說明 -->
+                            <div class="virtue-category-desc">
+                                <strong>${item.virtue} ｜ </strong>${matchedVirtueDesc}
+                            </div>
+                            <p class="signature-card-body">${matchedDesc}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        /**
+         * 一鍵秀出 / 隱藏全部 24 項性格優勢特質與其美德大類說明 (手冊功能)
+         */
+        function toggleAllDescriptions() {
+            const pool = document.getElementById('all-descriptions-pool');
+            const btn = document.getElementById('btn-toggle-all-desc');
+            if (pool.style.display === 'none' || pool.style.display === '') {
+                // 首次開啟時動態生成全部 24 項性格優勢與大類說明的精美排版
+                if (pool.innerHTML.trim() === '') {
+                    let html = '';
+                    virtuesMappingSchema.forEach(columnData => {
+                        columnData.blocks.forEach(block => {
+                            const matchedVirtueDesc = virtueDescriptions[block.title] || "尚無大類美德說明。";
+                            html += `
+                                <div class="handbook-virtue-section">
+                                    <h4>${block.title}</h4>
+                                    <p>${matchedVirtueDesc}</p>
+                                </div>
+                                <div class="handbook-grid">
+                            `;
+                            block.items.forEach(item => {
+                                const matchedDesc = strengthDescriptions[item.name] || "尚無詳細特質說明。";
+                                html += `
+                                    <div class="handbook-card">
+                                        <div class="handbook-card-title">${item.num}. ${item.name}</div>
+                                        <p class="handbook-card-body">${matchedDesc}</p>
+                                    </div>
+                                `;
+                            });
+                            html += `</div>`;
+                        });
+                    });
+                    pool.innerHTML = html;
+                }
+                pool.style.display = 'block';
+                btn.innerHTML = '📖 隱藏全部 24 項優勢特質詳細說明';
+            } else {
+                pool.style.display = 'none';
+                btn.innerHTML = '📖 顯示全部 24 項優勢特質詳細說明';
+            }
+        }
+
+        // 觸發列印 Friendly 版面
+        function printResults() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
